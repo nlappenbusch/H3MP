@@ -857,6 +857,12 @@ namespace H3MP.Tracking
                         attachmentInterfaceUpdateGivenFunc = UpdateGivenTacticalFlashlight;
                         attachmentInterfaceDataSize = 1;
                     }
+                    else if (asAttachment.AttachmentInterface is LaserLightAttachment)
+                    {
+                        attachmentInterfaceUpdateFunc = UpdateLaserLightAttachment;
+                        attachmentInterfaceUpdateGivenFunc = UpdateGivenLaserLightAttachment;
+                        attachmentInterfaceDataSize = 3;
+                    }
                 }
             }
             else if (physObj is SosigWeaponPlayerInterface)
@@ -891,6 +897,13 @@ namespace H3MP.Tracking
 
                     GameManager.trackedObjectByDamageable.Add(uberShatterable, this);
                     removeTrackedDamageables = RemoveTrackedCommonDamageables;
+                }
+                else if (physObj is Flashlight)
+                {
+                    Flashlight asFlashlight = (Flashlight)physObj;
+                    updateFunc = UpdateFlashlight;
+                    updateGivenFunc = UpdateGivenFlashlight;
+                    dataObject = asFlashlight;
                 }
                 else if(TryGetComponent<Brut_GasCuboid>(physObj.gameObject, out Brut_GasCuboid gasCuboid))
                 {
@@ -11758,6 +11771,109 @@ namespace H3MP.Tracking
                 asInterface.ToggleOn();
                 modified = true;
             }
+        }
+
+        private void UpdateLaserLightAttachment(FVRFireArmAttachment att, ref bool modified)
+        {
+            LaserLightAttachment asInterface = att.AttachmentInterface as LaserLightAttachment;
+
+            // Write setting indices
+            byte preval0 = itemData.data[17];
+            byte preval1 = itemData.data[18];
+            byte preval2 = itemData.data[19];
+            itemData.data[17] = (byte)asInterface.SettingsIndex;
+            itemData.data[18] = (byte)asInterface.ColorSettingsIndex;
+            itemData.data[19] = (byte)asInterface.ZeroDistanceIndex;
+            modified |= (preval0 != itemData.data[17] || preval1 != itemData.data[18] || preval2 != itemData.data[19]);
+        }
+
+        private void UpdateGivenLaserLightAttachment(FVRFireArmAttachment att, byte[] newData, ref bool modified)
+        {
+            LaserLightAttachment asInterface = att.AttachmentInterface as LaserLightAttachment;
+
+            // Set setting indices
+            bool changed = false;
+            if (newData[17] != (byte)asInterface.SettingsIndex)
+            {
+                asInterface.SettingsIndex = newData[17];
+                changed = true;
+            }
+            if (newData[18] != (byte)asInterface.ColorSettingsIndex)
+            {
+                asInterface.ColorSettingsIndex = newData[18];
+                changed = true;
+            }
+            if (newData[19] != (byte)asInterface.ZeroDistanceIndex)
+            {
+                asInterface.ZeroDistanceIndex = newData[19];
+                changed = true;
+            }
+            if (changed)
+            {
+                asInterface.UpdateParams();
+                modified = true;
+            }
+        }
+
+        private bool UpdateFlashlight()
+        {
+            Flashlight asFlashlight = dataObject as Flashlight;
+            bool modified = false;
+
+            if (itemData.data == null || itemData.data.Length < 3)
+            {
+                itemData.data = new byte[3];
+                modified = true;
+            }
+
+            // Write on/off state
+            byte preval0 = itemData.data[0];
+            itemData.data[0] = asFlashlight.m_isLightOn ? (byte)1 : (byte)0;
+            modified |= preval0 != itemData.data[0];
+
+            // Write pose index
+            byte preval1 = itemData.data[1];
+            itemData.data[1] = (byte)asFlashlight.m_curPose;
+            modified |= preval1 != itemData.data[1];
+
+            // Write intensity index
+            byte preval2 = itemData.data[2];
+            itemData.data[2] = (byte)asFlashlight.IntensityIndex;
+            modified |= preval2 != itemData.data[2];
+
+            return modified;
+        }
+
+        private bool UpdateGivenFlashlight(byte[] newData)
+        {
+            Flashlight asFlashlight = dataObject as Flashlight;
+            bool modified = false;
+
+            // Set on/off state
+            if (newData[0] != (asFlashlight.m_isLightOn ? (byte)1 : (byte)0))
+            {
+                asFlashlight.m_isLightOn = newData[0] == 1;
+                asFlashlight.UpdateState(true);
+                modified = true;
+            }
+
+            // Set pose index
+            if (newData[1] != (byte)asFlashlight.m_curPose)
+            {
+                asFlashlight.m_curPose = newData[1];
+                asFlashlight.UpdateState(false);
+                modified = true;
+            }
+
+            // Set intensity index
+            if (newData[2] != (byte)asFlashlight.IntensityIndex)
+            {
+                asFlashlight.IntensityIndex = newData[2];
+                asFlashlight.UpdateState(false);
+                modified = true;
+            }
+
+            return modified;
         }
 
         private bool UpdateMagazine()

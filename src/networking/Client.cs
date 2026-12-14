@@ -272,7 +272,7 @@ namespace H3MP.Networking
                                         }
                                     }
                                 }
-                                catch(IndexOutOfRangeException ex)
+                                catch(Exception ex)
                                 {
                                     Mod.LogError("Client TCP received packet with ID: "+packetID+ " as ServerPackets: " + ((ServerPackets)packetID).ToString()+" with packetLength: "+ packetLength + ":\n"+ ex.StackTrace);
                                 }

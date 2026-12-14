@@ -2144,7 +2144,7 @@ namespace H3MP.Networking
             {
                 packet.Write(trackedSosig.trackedID);
                 packet.Write((byte)currentOrder);
-                switch (trackedSosig.currentOrder)
+                switch (currentOrder)
                 {
                     case Sosig.SosigOrder.GuardPoint:
                         packet.Write(trackedSosig.guardPoint);
