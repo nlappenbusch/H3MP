@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Separate BepInEx plugin: weapon/attachment sync fixes for H3MP. Independent of the Rotwieners build. -->
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>H3MPWeaponSync</AssemblyName>
+    <RootNamespace>H3MPWeaponSync</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\H3VR</GameDir>
+    <Prof Condition="'$(Prof)' == ''">$(APPDATA)\r2modmanPlus-local\H3VR\profiles\Default1</Prof>
+    <!-- Publicized Assembly-CSharp (same one the H3MP build uses) -->
+    <GameLib Condition="'$(GameLib)' == ''">C:\Users\Nils\h3mp_build\libs\Assembly-CSharp.dll</GameLib>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp"><HintPath>$(GameLib)</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(GameDir)\h3vr_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(Prof)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Prof)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

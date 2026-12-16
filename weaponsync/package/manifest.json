@@ -1,0 +1,11 @@
+{
+	"name":"H3MP_WeaponSync",
+	"author":"nlappenbusch",
+	"version_number":"0.1.0",
+	"description":"Weapon/attachment sync fixes for H3MP, separate from the Rotwieners build. Fixes attachments hanging or floating for other players.",
+	"website_url":"https://github.com/nlappenbusch/H3MP/tree/feature/weapon-sync/weaponsync",
+	"dependencies":
+	[
+		"BepInEx-BepInExPack_H3VR-5.4.1700"
+	]
+}
