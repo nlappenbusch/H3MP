@@ -60,6 +60,8 @@ namespace H3MP.Rotwieners
                 "Set to false to keep your own save untouched while connected to other players.");
             CfgVerbose = config.Bind("Rotwieners", "VerboseLogging", false, "Log every synced Rotwieners flag/event.");
             H3MP.Patches.SosigDeathPrediction.Bind(config);
+            H3MP.Patches.SosigBurstSync.Bind(config);
+            H3MP.Patches.SosigBurstSync.Patch(harmony);
 
             Mod.GenericCustomPacketReceived += OnGenericPacket;
             RotwienersPatches.DoPatching(harmony);

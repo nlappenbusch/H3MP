@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using FistVR;
@@ -70,7 +70,10 @@ namespace H3MP.Patches
             }
 
             Sosig sosig = link.S;
-            if (sosig == null || trackedSosig.data.trackedID == -1 || link.IsExploded || sosig.BodyState == Sosig.SosigBodyState.Dead)
+            // Corpses are predicted too (when burst sync is on): like in single player, hits on a dead sosig still damage its
+            // links and can make them burst. The game's damage code skips everything but link integrity for dead sosigs.
+            bool skipDead = sosig != null && sosig.BodyState == Sosig.SosigBodyState.Dead && !SosigBurstSync.Enabled;
+            if (sosig == null || trackedSosig.data.trackedID == -1 || link.IsExploded || skipDead)
             {
                 if (DebugLog)
                 {
@@ -165,7 +168,7 @@ namespace H3MP.Patches
                 ", cut " + d.Dam_Cutting.ToString("0") + ") thermal " + d.Dam_Thermal.ToString("0") + " iff " + d.Source_IFF;
         }
 
-        private static void Log(string message)
+        internal static void Log(string message)
         {
             try
             {

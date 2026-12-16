@@ -1,4 +1,4 @@
-﻿using FistVR;
+using FistVR;
 using H3MP.Networking;
 using H3MP.Patches;
 using System;
@@ -1103,17 +1103,8 @@ namespace H3MP.Tracking
                 //physicalObject.physicalSosigScript.CoreRB.rotation = rotation;
                 physicalSosig.physicalSosig.SetBodyPose(bodyPose);
                 physicalSosig.physicalSosig.Inventory.m_ammoStores = ammoStores;
-                for (int i = 0; i < physicalSosig.physicalSosig.Links.Count; ++i)
-                {
-                    if (physicalSosig.physicalSosig.Links[i] != null)
-                    {
-                        if (previousLinkIntegrity[i] != linkIntegrity[i])
-                        {
-                            physicalSosig.physicalSosig.Links[i].m_integrity = SosigDeathPrediction.ReceivedIntegrity(this, physicalSosig.physicalSosig.Links[i], linkIntegrity[i]);
-                            physicalSosig.physicalSosig.UpdateRendererOnLink(i);
-                        }
-                    }
-                }
+                // Applies changed integrity and explodes links that exploded on the controller (see SosigBurstSync)
+                SosigBurstSync.ApplyReceivedIntegrity(this, physicalSosig.physicalSosig, previousLinkIntegrity, linkIntegrity);
                 if (previousJointLimit != jointLimit)
                 {
                     physicalSosig.physicalSosig.UpdateJoints(Mathf.InverseLerp(60f, physicalSosig.physicalSosig.m_maxJointLimit, jointLimit));
@@ -1159,10 +1150,9 @@ namespace H3MP.Tracking
                 previousLinkIntegrity = linkIntegrity;
                 if (sosigLinkIntegrityLength > 0)
                 {
-                    if (linkIntegrity == null)
-                    {
-                        linkIntegrity = new float[sosigLinkIntegrityLength];
-                    }
+                    // Always a new array: writing into the old one made previousLinkIntegrity the same array,
+                    // so received integrity changes were never detected and applied
+                    linkIntegrity = new float[sosigLinkIntegrityLength];
                     for (int i = 0; i < sosigLinkIntegrityLength; ++i)
                     {
                         linkIntegrity[i] = packet.ReadFloat();
@@ -1293,17 +1283,8 @@ namespace H3MP.Tracking
                 //physicalObject.physicalSosigScript.CoreRB.rotation = rotation;
                 physicalSosig.physicalSosig.SetBodyPose(bodyPose);
                 physicalSosig.physicalSosig.Inventory.m_ammoStores = ammoStores;
-                for (int i = 0; i < physicalSosig.physicalSosig.Links.Count; ++i)
-                {
-                    if (physicalSosig.physicalSosig.Links[i] != null)
-                    {
-                        if (previousLinkIntegrity[i] != linkIntegrity[i])
-                        {
-                            physicalSosig.physicalSosig.Links[i].m_integrity = SosigDeathPrediction.ReceivedIntegrity(this, physicalSosig.physicalSosig.Links[i], linkIntegrity[i]);
-                            physicalSosig.physicalSosig.UpdateRendererOnLink(i);
-                        }
-                    }
-                }
+                // Applies changed integrity and explodes links that exploded on the controller (see SosigBurstSync)
+                SosigBurstSync.ApplyReceivedIntegrity(this, physicalSosig.physicalSosig, previousLinkIntegrity, linkIntegrity);
                 if (previousJointLimit != jointLimit)
                 {
                     physicalSosig.physicalSosig.UpdateJoints(Mathf.InverseLerp(60f, physicalSosig.physicalSosig.m_maxJointLimit, jointLimit));
@@ -1360,7 +1341,8 @@ namespace H3MP.Tracking
             previousAmmoStores = ammoStores;
             previousMustard = mustard;
             mustard = physicalSosig.physicalSosig.Mustard;
-            previousLinkIntegrity = linkIntegrity;
+            // Copy, not the same array, otherwise integrity changes are never detected
+            previousLinkIntegrity = linkIntegrity == null ? null : (float[])linkIntegrity.Clone();
             if (linkIntegrity == null || linkIntegrity.Length < physicalSosig.physicalSosig.Links.Count)
             {
                 linkIntegrity = new float[physicalSosig.physicalSosig.Links.Count];

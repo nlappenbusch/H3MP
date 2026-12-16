@@ -1,4 +1,4 @@
-﻿using FistVR;
+using FistVR;
 using H3MP.Patches;
 using H3MP.Scripts;
 using H3MP.Tracking;
@@ -1901,9 +1901,17 @@ namespace H3MP.Networking
                 {
                     if (trackedSosig.physicalSosig != null)
                     {
-                        ++SosigPatch.sosigClearSkip;
-                        trackedSosig.physicalSosig.physicalSosig.ClearSosig();
-                        --SosigPatch.sosigClearSkip;
+                        if (SosigBurstSync.Enabled)
+                        {
+                            // Burst only, the controller destroys the sosig through H3MP's normal destruction
+                            SosigBurstSync.BurstRemote(trackedSosig.physicalSosig.physicalSosig, sosigTrackedID);
+                        }
+                        else
+                        {
+                            ++SosigPatch.sosigClearSkip;
+                            trackedSosig.physicalSosig.physicalSosig.ClearSosig();
+                            --SosigPatch.sosigClearSkip;
+                        }
                     }
                 }
             }
