@@ -107,6 +107,7 @@
     <Compile Include="src\patches\ActionPatches.cs" />
     <Compile Include="src\patches\DamagePatches.cs" />
     <Compile Include="src\patches\SosigDeathPrediction.cs" />
+    <Compile Include="src\patches\RobustnessPatches.cs" />
     <Compile Include="src\patches\GeneralPatches.cs" />
     <Compile Include="src\patches\InstantiationPatches.cs" />
     <Compile Include="src\patches\InteractionPatches.cs" />
