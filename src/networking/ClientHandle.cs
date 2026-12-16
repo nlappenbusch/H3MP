@@ -1468,7 +1468,9 @@ namespace H3MP.Networking
                             !trackedSosig.physicalSosig.physicalSosig.Links[linkIndex].IsExploded)
                         {
                             ++SosigLinkDamagePatch.skip;
+                            string predictBefore = SosigDeathPrediction.BeforeControllerDamage(trackedSosig.physicalSosig.physicalSosig.Links[linkIndex]);
                             trackedSosig.physicalSosig.physicalSosig.Links[linkIndex].Damage(damage);
+                            SosigDeathPrediction.AfterControllerDamage(predictBefore, sosigTrackedID, trackedSosig.physicalSosig.physicalSosig.Links[linkIndex], damage);
                             --SosigLinkDamagePatch.skip;
                         }
                     }
