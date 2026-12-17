@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using BepInEx.Bootstrap;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
@@ -21,12 +23,16 @@ namespace H3MPWeaponSync
     /// attachment stays half attached, the rest of that weapon's data is dropped, and it repeats every update:
     /// attachments hang/float or end up on different spots for the other player.
     /// For exactly that state this plugin runs a null safe version of the detach; everything else is vanilla.
+    ///
+    /// Part 2 (needs H3MP, since 0.2.0): weapon operating-state sync, see State/StateSync.cs.
     /// </summary>
     [BepInPlugin(Guid, "H3MP Weapon Sync", Version)]
+    [BepInDependency(H3MPGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class WeaponSyncPlugin : BaseUnityPlugin
     {
         public const string Guid = "nlappenbusch.H3MP.WeaponSync";
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
+        public const string H3MPGuid = "VIP.TommySoucy.H3MP";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> CfgSafeDetach;
@@ -56,7 +62,29 @@ namespace H3MPWeaponSync
                     Logger.LogError("Patch " + patches[i].Name + " failed: " + e);
                 }
             }
+            // Weapon operating-state sync needs H3MP; kept out of this method so the plugin also loads without H3MP
+            if (Chainloader.PluginInfos.ContainsKey(H3MPGuid))
+            {
+                try
+                {
+                    StartStateSync();
+                }
+                catch (Exception e)
+                {
+                    Logger.LogError("Weapon state sync could not start: " + e);
+                }
+            }
+            else
+            {
+                Logger.LogInfo("H3MP not loaded, weapon state sync disabled");
+            }
             Logger.LogInfo("H3MP Weapon Sync " + Version + " initialized");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private void StartStateSync()
+        {
+            State.StateSync.Init(Config, Logger, gameObject, Guid + ".state");
         }
 
         internal static void Note(string kind, string details)

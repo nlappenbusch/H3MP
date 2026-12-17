@@ -1,11 +1,12 @@
 {
 	"name":"H3MP_WeaponSync",
 	"author":"nlappenbusch",
-	"version_number":"0.1.0",
-	"description":"Weapon/attachment sync fixes for H3MP, separate from the Rotwieners build. Fixes attachments hanging or floating for other players.",
+	"version_number":"0.2.0",
+	"description":"Weapon sync for H3MP: operating state (revolver cylinder, hammer, safety, slide/bolt lock, levers) between players, plus attachment detach fixes.",
 	"website_url":"https://github.com/nlappenbusch/H3MP/tree/feature/weapon-sync/weaponsync",
 	"dependencies":
 	[
-		"BepInEx-BepInExPack_H3VR-5.4.1700"
+		"BepInEx-BepInExPack_H3VR-5.4.1700",
+		"nlappenbusch-H3MP_Rotwieners-1.14.6"
 	]
 }

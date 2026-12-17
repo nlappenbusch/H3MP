@@ -9,6 +9,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <GameDir Condition="'$(GameDir)' == ''">D:\SteamLibrary\steamapps\common\H3VR</GameDir>
     <Prof Condition="'$(Prof)' == ''">$(APPDATA)\r2modmanPlus-local\H3VR\profiles\Default1</Prof>
+    <H3MPDll Condition="'$(H3MPDll)' == ''">$(Prof)\BepInEx\plugins\nlappenbusch-H3MP_Rotwieners\H3MP.dll</H3MPDll>
     <!-- Publicized Assembly-CSharp (same one the H3MP build uses) -->
     <GameLib Condition="'$(GameLib)' == ''">C:\Users\Nils\h3mp_build\libs\Assembly-CSharp.dll</GameLib>
   </PropertyGroup>
@@ -19,6 +20,7 @@
     <Reference Include="Assembly-CSharp"><HintPath>$(GameLib)</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine"><HintPath>$(GameDir)\h3vr_Data\Managed\UnityEngine.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BepInEx"><HintPath>$(Prof)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="H3MP"><HintPath>$(H3MPDll)</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(Prof)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>
